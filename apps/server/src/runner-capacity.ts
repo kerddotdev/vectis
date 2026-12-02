@@ -14,6 +14,9 @@ import { resourceProbe, type ResourceProbe } from "./resource-probe.js";
 
 // Swap stays occupied long after pressure ends, so only the compressor gates admission.
 const COMPRESSOR_RATIO_LIMIT = 0.25;
+const StoragePreflightFailure = Schema.Struct({
+  code: Schema.Literals(["storage_access_required", "storage_probe_timeout", "storage_headroom"]),
+});
 
 type Host = { cpus: number; memoryBytes: number };
 
@@ -145,6 +148,13 @@ export function runnerCapacity(
     .filter(({ operation, progress, start, instance }) => {
       if (operation.status !== "action_required") return true;
       if (instance) return instance.status !== "stopped";
+      if (
+        progress?.stage === "finished" &&
+        progress.leaseId === undefined &&
+        start?.status === "action_required" &&
+        Schema.is(StoragePreflightFailure)(start.result)
+      )
+        return false;
       // No start means no VM was created. Missing evidence after a start remains reserved.
       return (
         progress?.instanceId !== undefined ||
