@@ -339,6 +339,33 @@ test("missing instance evidence after a start still holds a runner slot", () => 
   expect(runnerCapacity(state, host).active).toBe(1);
 });
 
+test.each(["storage_access_required", "storage_probe_timeout", "storage_headroom"])(
+  "a finished %s preflight releases the slot after its stopped record is pruned",
+  (code) => {
+    const state = snapshot({ ...environment, cpu: 1, memoryMiB: 512 });
+    const start = {
+      ...operation("action_required", "environment.start"),
+      id: "pruned-instance",
+      result: { code },
+    };
+    state.operations = [
+      {
+        ...operation("action_required"),
+        result: {
+          bindingId: "binding",
+          environmentId: environment.id,
+          instanceId: start.id,
+          leaseKey: "runner",
+          stage: "finished",
+          code,
+        },
+      },
+    ];
+    const lookup = { start: () => start, instance: () => undefined };
+    expect(capacity(state, host, { lookup, probe })).toMatchObject({ active: 0, available: 5 });
+  },
+);
+
 test("runner progress identifies boot reservations and a stopped VM without a retained child", () => {
   const mac: Environment = { ...environment, id: "mac", os: "macos", cpu: 1, memoryMiB: 512 };
   const state = snapshot(mac);

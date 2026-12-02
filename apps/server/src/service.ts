@@ -1617,7 +1617,9 @@ export class Service {
             } catch (error) {
               const remaining =
                 error instanceof VectisError &&
-                ["storage_access_required", "storage_headroom"].includes(error.code)
+                ["storage_access_required", "storage_probe_timeout", "storage_headroom"].includes(
+                  error.code,
+                )
                   ? false
                   : await this.runtime.hasWorkDirectory(id, record.directory).catch(() => true);
               this.store.put("instance", id, {
@@ -1729,6 +1731,7 @@ export class Service {
         "runtime_incompatible",
         "storage_unavailable",
         "storage_access_required",
+        "storage_probe_timeout",
         "storage_headroom",
         "reconciliation_required",
       ].includes(issue.code)
@@ -1755,6 +1758,7 @@ export class Service {
             "rosetta_unsupported",
             "rosetta_guest_unprepared",
             "storage_access_required",
+            "storage_probe_timeout",
             "storage_headroom",
           ].includes(result.code)
         )

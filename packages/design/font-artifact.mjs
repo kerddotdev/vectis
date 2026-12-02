@@ -68,7 +68,7 @@ export async function downloadFonts(target, request = fetch) {
   await fontDirectory(target);
   const scratch = await mkdtemp(join(tmpdir(), "vectis-fonts-"));
   try {
-    const response = await request("https://api.fontshare.com/v2/fonts/download/general-sans", {
+    const response = await request("https://api.fontshare.com/v2/fonts/download/general-sans/zip", {
       redirect: "error",
       signal: AbortSignal.timeout(60_000),
     });

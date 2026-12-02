@@ -169,7 +169,7 @@ test("an interrupted instance reserves its own resources while another VM can st
   }
 });
 
-test.each(["storage_access_required", "storage_headroom"])(
+test.each(["storage_access_required", "storage_probe_timeout", "storage_headroom"])(
   "failed %s preflight releases capacity without reading the work path",
   async (code) => {
     const { VectisError } = await import("../../../packages/protocol/src/index.js");
