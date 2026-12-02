@@ -543,6 +543,7 @@ export async function runRunnerTask(
       "rosetta_unsupported",
       "rosetta_guest_unprepared",
       "storage_access_required",
+      "storage_probe_timeout",
       "storage_headroom",
     ].includes(failure.code)
   )

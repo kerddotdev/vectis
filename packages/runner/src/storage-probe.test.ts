@@ -36,15 +36,45 @@ test.skipIf(process.platform === "win32")(
 );
 test("missing storage reports an actionable error", async () => {
   const root = await mkdtemp(join(tmpdir(), "vectis-probe-"));
+  const log = vi.spyOn(process.stdout, "write");
   try {
     await expect(probeStorage(join(root, "missing"), root)).rejects.toMatchObject({
       code: "storage_access_required",
       nextStep: expect.stringContaining("Files and Folders"),
     });
+    expect(log).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /"event":"storage\.probe_failed".*"timedOut":false.*"failedStep":"open".*"errno":"ENOENT"/,
+      ),
+    );
   } finally {
+    log.mockRestore();
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test.skipIf(process.platform === "win32")(
+  "a storage probe timeout reports the blocked step without exposing paths",
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), "vectis-probe-"));
+    const log = vi.spyOn(process.stdout, "write");
+    try {
+      const image = join(root, "pipe");
+      execFileSync("mkfifo", [image]);
+      await expect(
+        probeStorage(image, root, undefined, { instanceId: "test-instance" }),
+      ).rejects.toMatchObject({ code: "storage_probe_timeout" });
+      const event = log.mock.calls
+        .map(([chunk]) => String(chunk))
+        .find((line) => line.includes('"event":"storage.probe_failed"'));
+      expect(event).toMatch(/"instanceId":"test-instance".*"timedOut":true.*"lastStep":"open"/);
+      expect(event).not.toContain(root);
+    } finally {
+      log.mockRestore();
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);
 
 test("storage preflight enforces the working reserve", async () => {
   const run = vi.spyOn(processRunner, "runProcess");

@@ -175,7 +175,7 @@ export class VmRuntime {
       environment.os === "macos" ? join(environment.basePath, "disk.img") : environment.basePath,
       root,
       signal,
-      { createDirectory: !environment.storagePath },
+      { createDirectory: !environment.storagePath, instanceId: id },
     );
     const directory = this.directoryFor(id, environment);
     await mkdir(directory, { mode: 0o700 });

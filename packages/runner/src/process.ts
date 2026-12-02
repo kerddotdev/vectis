@@ -5,6 +5,7 @@ export async function runProcess(
   executable: string,
   args: readonly string[],
   signal?: AbortSignal,
+  onStderr?: (chunk: string) => void,
 ): Promise<string> {
   const deadline = signal
     ? AbortSignal.any([signal, AbortSignal.timeout(120000)])
@@ -22,7 +23,10 @@ export async function runProcess(
   child.stdout.on("data", (chunk: string) => {
     output = (output + chunk).slice(-65536);
   });
-  child.stderr.resume();
+  if (onStderr) {
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", onStderr);
+  } else child.stderr.resume();
   const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
   const cancel = () => {
     if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;

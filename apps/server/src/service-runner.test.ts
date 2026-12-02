@@ -254,6 +254,7 @@ test.each([
   "rosetta_unsupported",
   "rosetta_guest_unprepared",
   "storage_access_required",
+  "storage_probe_timeout",
   "storage_headroom",
 ])("parent runner operation preserves %s from its instance startup", async (code) => {
   const { VectisError } = await import("../../../packages/protocol/src/index.js");
