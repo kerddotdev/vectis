@@ -44,7 +44,7 @@ Every change is an operation: `accepted`, `running`, `action_required`, `succeed
 
 - On macOS, the service prevents idle sleep while it owns non-stopped VMs or active image preparations; failures are logged. Lid-close and explicit sleep are not prevented.
 
-- `vectis status --json` shows the bounded machine snapshot, environments, VMs, operations, activities, cloud connection and service version. MCP `vectis_status` returns a compact summary with runner capacity, non-stopped instances, counts within that window and the newest 20 slim operations/activities, without full results. Use `vectis_activities`, `vectis_activity` and `vectis_operation` for details. MCP returns tool data once in `structuredContent` with an empty `content` array.
+- `vectis status --json` shows the bounded machine snapshot, environments, VMs, operations, activities, cloud connection and service version. MCP `vectis_status` returns a compact summary with runner capacity, non-stopped instances, counts within that window and the newest 20 slim operations/activities, without full results. Use `vectis_activities`, `vectis_activity` and `vectis_operation` for details. `vectis_status`, `vectis_jobs` and `vectis_machines` return `{ result }` in structured content and JSON text. For a tool error, follow the `nextStep` in the `{ code, message, nextStep }` text or structured `error`.
 - Status includes a `revision` for detecting changes and cached `repositories` when paired. Repository and job updates change the revision; job data stays available through `job list`.
 - `vectis service install|start|stop [--if-idle]|status|uninstall`. MCP: `vectis_service`. `--if-idle` refuses to interrupt VMs or operations.
 - `vectis machine configure [--max-runners N] [--memory-budget-mib N]` sets the concurrent runner limit (1-16, default 5) and shared VM memory admission budget independently or together. The budget accepts 2048 MiB to host RAM and defaults to 75% of host RAM when unset. Status includes `runnerCapacity` with max, active, available, per-environment slots and `budget: { memoryBudgetMiB, memoryCommittedMiB, hostMemoryMiB, pressure, pressureKnown, swapUsedRatio?, compressorRatio? }`.
@@ -58,7 +58,7 @@ Every change is an operation: `accepted`, `running`, `action_required`, `succeed
 2. Link GitHub and install the App: `vectis github connect --json` returns the page. The user links their GitHub account there and installs the Vectis GitHub App on the account or organization that owns the repositories.
 3. `vectis github accounts --json` lists verified accounts for `repository connect`.
 
-Remote control of another Mac: `vectis login`, user approval, `vectis login finish`, then `vectis machine list --json`. Add `--machine <id>` to commands, or start `vectis-mcp --machine <id>`; MCP `vectis_machines` lists machines when logged in. A remote session never falls back to the local machine. Service lifecycle and cloud pairing only work on the host itself.
+Remote control of another Mac: `vectis login`, user approval, `vectis login finish`, then `vectis machine list --json` or the MCP tool `vectis_machines`. Listing account machines requires that login even when the local Mac is paired. Use `vectis status` or `vectis_status` in a local session to inspect the local machine without signing in. To target a remote Mac, add `--machine <id>` to commands or start `vectis-mcp --machine <id>`. A remote session never falls back to the local machine. Service lifecycle and cloud pairing only work on the host itself.
 
 ## Environments
 
